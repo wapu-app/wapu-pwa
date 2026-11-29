@@ -1,4 +1,4 @@
-<!-- Generated: 2025-05-24 | Updated: 2026-09-17 -->
+<!-- Generated: 2025-05-24 | Updated: 2026-11-29 -->
 <!-- Cross-repo index: the `wapu-app/tower` repo (root `AGENTS.md`) maps every WapuPay repo and the seams between them. -->
 
 # wapu-pwa — React / Next.js Frontend
@@ -46,11 +46,10 @@ Node ≥ 20, npm ≥ 10 required.
 | `components/` | Reusable UI components |
 | `context/` | React Context providers |
 | `hooks/` | Custom React hooks |
-| `styles/` | Global CSS / SCSS |
+| `pages/styles.css` | Active global CSS, imported by `pages/_app.js` |
 | `config/` | Environment-specific configuration |
 | `utils/` | Shared utility functions |
 | `public/` | Static assets (icons, images) |
-| `landing/` | Landing page assets |
 
 ## Pages (`pages/`)
 
@@ -92,12 +91,12 @@ UI building blocks. Naming convention: `PascalCase` directories, each containing
 | Group | Components |
 |-------|-----------|
 | **Tamagui (new)** | `TamaguiButton`, `TamaguiInput`, `TamaguiSelect`, `TamaguiCheckbox`, `TamaguiLink`, `TamaguiIconButton`, `TamaguiProgressBar`, `TamaguiSendModal`, `TamaguiGuide` |
-| **Forms** | `Input`, `InputReadOnly`, `Select`, `FileUpload` |
-| **Layout** | `Header`, `Navbar`, `Navigation`, `NewFooterNavigation`, `layout/` |
+| **Forms** | `Input`, `Select`, `FileUpload` |
+| **Layout** | `Header`, `NewFooterNavigation`, `layout/` |
 | **Modals** | `ErrorModal`, `HelpModal`, `MessageModal`, `ModalWithButton` |
-| **Auth** | `SignUp`, `login/`, `loginMagicLink/`, `logout/` |
-| **Transactions** | `Movement`, `NewSendConfirmationModal`, `transactionChoice/` |
-| **UI utilities** | `Button`, `ButtonRequest`, `CustomSpinner`, `ProcessBar`, `ExchangeRateCard`, `NewInfoCard`, `CurrencySelect`, `ContactsList`, `Referral`, `AddToHomeScreen`, `WeHaveAProblem` |
+| **Auth** | `logout/` (login and registration live in `pages/`) |
+| **Transactions** | `NewSendConfirmationModal`, `Swaps/` |
+| **UI utilities** | `Button`, `ButtonRequest`, `CustomSpinner`, `ProcessBar`, `ExchangeRateCard`, `NewInfoCard`, `CurrencySelect`, `ContactsList`, `Referral` |
 
 ## State Management
 
@@ -148,6 +147,12 @@ UI building blocks. Naming convention: `PascalCase` directories, each containing
   prompt and hangs non-interactive runs.
 - Manually test on mobile viewport (Chrome DevTools device simulation) —
   this is a PWA.
+
+- Before deleting static assets, search the entire PWA for reverse references,
+  including literal public URLs, CSS, tests, and manifest icons. Preserve
+  `public/favicon.ico`, which browsers can request without an explicit import.
+  `tests/unit/static-assets.test.ts` checks local application imports, literal
+  image URLs, and the PWA/browser icons.
 
 ### Common Patterns
 - Pages import from `context/userContext.jsx` via `useContext(UserContext)`
