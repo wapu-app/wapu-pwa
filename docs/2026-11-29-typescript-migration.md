@@ -46,3 +46,17 @@ the behavior gate. No test services have been started.
 
 Six ready-for-review stacked PRs delivered the first TypeScript batch; eight
 JavaScript originals are fully replaced. No remaining work in this batch.
+
+## Review fixes (chain top)
+
+A final fresh-context review of the whole chain approved it with two
+Important findings, both addressed on `ts/06-componentes` (children were
+already cut, so fixes ride at the top instead of requiring force-push
+rebases):
+
+-   `TamaguiInput.onChange` is now optional and guarded: the read-only referral
+    field renders it without a handler. Regression test RED→GREEN
+    (`TypeError: onChange is not a function` reproduced first).
+-   `exchangeCalculator` now models resolved inputs as a discriminated union,
+    removing every non-null assertion while keeping the runtime identical
+    (19,656 differential checks against the original JavaScript still pass).

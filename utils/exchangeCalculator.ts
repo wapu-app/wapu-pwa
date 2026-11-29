@@ -58,11 +58,19 @@ export const getFiatOptionsForCrypto = (
 
 // Resolves and validates every rate/fee needed for a quote. Returns null when
 // anything required is missing or non-positive (so the UI shows "---").
-type ResolvedInputs = {
-    exchangeRate: number;
-    feeFraction: number;
-    btcUsdRate: number | null;
-};
+type ResolvedInputs =
+    | {
+          cryptoCurrency: "BTC";
+          exchangeRate: number;
+          feeFraction: number;
+          btcUsdRate: number;
+      }
+    | {
+          cryptoCurrency: "USDT";
+          exchangeRate: number;
+          feeFraction: number;
+          btcUsdRate: null;
+      };
 
 const resolveInputs = ({
     rates,
@@ -76,40 +84,38 @@ const resolveInputs = ({
     const validFee =
         typeof feeFraction === "number" && Number.isFinite(feeFraction);
 
-    let btcUsdRate: number | null = null;
+    if (!(exchangeRate !== null && exchangeRate > 0) || !validFee) {
+        return null;
+    }
+
     if (cryptoCurrency === "BTC") {
         const btc = findRate(rates, BTC_USD_PAIR);
-        btcUsdRate =
+        const btcUsdRate =
             btc && typeof btc.buy === "number" && btc.buy > 0 ? btc.buy : null;
         if (btcUsdRate === null) {
             return null;
         }
+        return { cryptoCurrency, exchangeRate, feeFraction, btcUsdRate };
     }
 
-    if (!(exchangeRate !== null && exchangeRate > 0) || !validFee) {
-        return null;
-    }
-    return { exchangeRate, feeFraction, btcUsdRate };
+    return { cryptoCurrency, exchangeRate, feeFraction, btcUsdRate: null };
 };
 
 // Given the pre-fee funding amount in USDT, derive the full breakdown. This is
 // the single source of truth both directions funnel into.
 const buildQuote = ({
     fundingUsdt,
-    exchangeRate,
-    feeFraction,
-    cryptoCurrency,
-    btcUsdRate,
+    ...inputs
 }: ResolvedInputs & {
     fundingUsdt: number;
-    cryptoCurrency: CryptoCurrency;
 }): Quote => {
+    const { exchangeRate, feeFraction } = inputs;
     const feeUsdt = round2(fundingUsdt * feeFraction);
     const totalUsdt = round2(fundingUsdt + feeUsdt);
     const fiatAmount = round2(fundingUsdt * exchangeRate);
 
     const quote = {
-        cryptoCurrency,
+        cryptoCurrency: inputs.cryptoCurrency,
         exchangeRate,
         fundingUsdt,
         feeUsdt,
@@ -117,19 +123,21 @@ const buildQuote = ({
         fiatAmount,
     };
 
-    if (cryptoCurrency === "BTC") {
+    if (inputs.cryptoCurrency === "BTC") {
         return {
             ...quote,
-            cryptoCurrency,
-            btcUsdRate: btcUsdRate!,
+            cryptoCurrency: inputs.cryptoCurrency,
+            btcUsdRate: inputs.btcUsdRate,
             // Deposit is shown pre-fee (funding); Total required uses the total.
-            fundingSat: Math.ceil((fundingUsdt / btcUsdRate!) * SATS_PER_BTC),
+            fundingSat: Math.ceil(
+                (fundingUsdt / inputs.btcUsdRate) * SATS_PER_BTC
+            ),
             // totalSat matches the backend's funding_amount_sat (derived from total).
-            totalSat: Math.ceil((totalUsdt / btcUsdRate!) * SATS_PER_BTC),
+            totalSat: Math.ceil((totalUsdt / inputs.btcUsdRate) * SATS_PER_BTC),
         };
     }
 
-    return { ...quote, cryptoCurrency };
+    return { ...quote, cryptoCurrency: inputs.cryptoCurrency };
 };
 
 // Forward: the user typed the fiat amount to cover.
@@ -156,7 +164,7 @@ export const estimateFromFiat = ({
     if (!(fundingUsdt > 0)) {
         return null;
     }
-    return buildQuote({ fundingUsdt, cryptoCurrency, ...inputs });
+    return buildQuote({ fundingUsdt, ...inputs });
 };
 
 // Reverse: the user typed the crypto amount to deposit (the pre-fee funding).
@@ -181,13 +189,13 @@ export const estimateFromDeposit = ({
     }
 
     const fundingUsdt =
-        cryptoCurrency === "BTC"
-            ? round2((amount / SATS_PER_BTC) * inputs.btcUsdRate!)
+        inputs.cryptoCurrency === "BTC"
+            ? round2((amount / SATS_PER_BTC) * inputs.btcUsdRate)
             : round2(amount);
     if (!(fundingUsdt > 0)) {
         return null;
     }
-    return buildQuote({ fundingUsdt, cryptoCurrency, ...inputs });
+    return buildQuote({ fundingUsdt, ...inputs });
 };
 
 // Largest whole fiat amount whose forward quote fits inside `balanceUsdt`.
