@@ -13,8 +13,7 @@ import { renderWithTamagui } from "../../test-utils";
 
 describe("Tamagui primitives", () => {
     it("renders a display-only input without an onChange handler", () => {
-        // Mirrors components/Referral/referral.jsx, which renders a read-only
-        // link field and never passes onChange.
+        // Mirrors referral.jsx: a read-only field with no onChange handler.
         renderWithTamagui(
             <TamaguiInput value="https://wapu.app/r/demo" editable={false} />
         );
