@@ -1,3 +1,6 @@
+import type React from "react";
+import BuyBitcoinCard from "../../components/BuyBitcoinCard/BuyBitcoinCard";
+import NewTabLink from "../../components/NewTabLink";
 import useUserAgent from "../../hooks/userAgent";
 import type { Browser, UserAgentState } from "../../hooks/userAgent";
 import { expectTypeOf } from "vitest";
@@ -19,3 +22,9 @@ expectTypeOf<UserAgentState["isStandalone"]>().toEqualTypeOf<boolean | null>();
 expectTypeOf<UserAgentState["userAgentString"]>().toEqualTypeOf<
     string | null
 >();
+
+expectTypeOf(NewTabLink).toBeFunction();
+expectTypeOf<
+    React.ComponentProps<typeof NewTabLink>["href"]
+>().toEqualTypeOf<string>();
+expectTypeOf(BuyBitcoinCard).toBeFunction();

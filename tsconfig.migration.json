@@ -9,6 +9,8 @@
         "next-env.d.ts",
         "hooks/useAmountNumpad.ts",
         "hooks/userAgent.ts",
+        "components/NewTabLink/index.tsx",
+        "components/BuyBitcoinCard/BuyBitcoinCard.tsx",
         "tests/types/hooks.contracts.ts",
         "utils/fonts.ts",
         "utils/validations.ts",
