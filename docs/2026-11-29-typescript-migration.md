@@ -19,7 +19,7 @@ strict project explicitly includes migrated modules and type contract tests.
 | 2 | `ts/02-utilidades` | Validated | Replaced all three originals; strict contracts RED to GREEN; focused 28/28, coverage 312/312; staging PWA build passed. Parent PR #39 CI passed. |
 | 3 | `ts/03-cotizaciones` | Validated | Strict quote contracts RED to GREEN; focused 37/37, coverage 327/327; 19,656 differential cases match develop; staging PWA build passed. Parent #40 CI passed. |
 | 4 | `ts/04-numpad` | Validated | Replaced JSX with TS; strict hook contracts RED to GREEN; SSR/first-render, touch preference and both toggle directions preserved; focused 12/12, coverage 330/330; staging build passed. |
-| 5 | `ts/05-user-agent` | Pending | useUserAgent |
+| 5 | `ts/05-user-agent` | Validated | Strict agent contracts RED to GREEN; seven browsers plus unknown, null-before-effect and non-normalized standalone; focused 19/19, coverage 339/339; staging build passed. |
 | 6 | `ts/06-componentes` | Pending | NewTabLink, BuyBitcoinCard |
 
 ## Verification protocol

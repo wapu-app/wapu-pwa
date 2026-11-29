@@ -32,7 +32,7 @@ Node ≥ 20, npm ≥ 10 required.
 |------|-------------|
 | `api/api.js` | **Single API client** — all backend calls go through here |
 | `context/userContext.jsx` | Global user state (auth, profile, wallet) via React Context |
-| `hooks/userAgent.jsx` | Device/user-agent detection hook |
+| `hooks/userAgent.ts` | Device/user-agent detection hook |
 | `next.config.js` | Next.js config (PWA, image domains, etc.) |
 | `tamagui.config.ts` | Tamagui UI theme configuration |
 | `tsconfig.json` | TypeScript config |
