@@ -19,6 +19,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Strict migration typecheck
+        run: npm run typecheck:migration
+
       - name: Unit test coverage
         run: npm run test:coverage
 

@@ -8,6 +8,7 @@
         "build": "node ./scripts/generate-version.js && next build",
         "start": "next start",
         "typecheck": "next typegen && tsc --noEmit",
+        "typecheck:migration": "tsc --project tsconfig.migration.json",
         "test": "vitest",
         "test:run": "vitest run",
         "test:coverage": "vitest run --coverage",

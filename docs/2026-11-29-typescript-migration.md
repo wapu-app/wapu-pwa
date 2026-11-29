@@ -16,7 +16,7 @@ strict project explicitly includes migrated modules and type contract tests.
 | Step | Branch | Status | Evidence |
 | --- | --- | --- | --- |
 | 1 | `ts/01-base` | Validated | Global types: zero errors; focused 36/36, coverage 289/289, staging PWA build passed. |
-| 2 | `ts/02-utilidades` | Pending | fonts, validations, transactionSign |
+| 2 | `ts/02-utilidades` | Validated | Replaced all three originals; strict contracts RED to GREEN; focused 28/28, coverage 312/312; staging PWA build passed. Parent PR #39 CI passed. |
 | 3 | `ts/03-cotizaciones` | Pending | exchangeCalculator and shared quote contracts |
 | 4 | `ts/04-numpad` | Pending | useAmountNumpad |
 | 5 | `ts/05-user-agent` | Pending | useUserAgent |
