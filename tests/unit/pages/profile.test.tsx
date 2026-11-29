@@ -104,7 +104,10 @@ describe("Profile", () => {
             },
         });
         vi.mocked(checkUsernameAvailability).mockResolvedValue(true);
-        vi.mocked(sendRecoverPasswordEmail).mockResolvedValue({});
+        vi.mocked(sendRecoverPasswordEmail).mockResolvedValue({
+            data: {},
+            status: 200,
+        });
         vi.mocked(updateProfile).mockResolvedValue({ data: {}, status: 200 });
     });
 

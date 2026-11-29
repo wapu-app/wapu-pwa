@@ -2,6 +2,19 @@ import React, { useState, useEffect } from "react";
 import { Button, Input, Label, XStack, YStack } from "tamagui";
 import Image from "next/image";
 
+type TamaguiInputProps = Omit<
+    React.ComponentProps<typeof Input>,
+    "onChange"
+> & {
+    onChange: (value: string) => void;
+    label?: React.ReactNode;
+    icon?: React.ComponentProps<typeof Image>["src"];
+    iconSlot?: React.ReactNode;
+    onFocusChange?: (focused: boolean) => void;
+    error?: boolean;
+    onPressIcon?: React.ComponentProps<typeof Button>["onPress"];
+};
+
 export default function TamaguiInput({
     value,
     onChange,
@@ -14,7 +27,7 @@ export default function TamaguiInput({
     error,
     onPressIcon,
     ...props
-}) {
+}: TamaguiInputProps) {
     const [focus, setFocus] = useState(false);
     const [borderColor, setBorderColor] = useState("$pink400");
 

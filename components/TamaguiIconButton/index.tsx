@@ -1,6 +1,23 @@
 import React from "react";
 import Image from "next/image";
 import { Button, Paragraph, YStack } from "tamagui";
+type TamaguiIconButtonProps = {
+    icon: React.ComponentProps<typeof Image>["src"];
+    onClick?: React.ComponentProps<typeof Button>["onPress"];
+    isDisabled?: boolean;
+    size?: React.ComponentProps<typeof Button>["width"];
+    backgroundColor?: React.ComponentProps<typeof Button>["backgroundColor"];
+    borderColor?: React.ComponentProps<typeof Button>["borderColor"];
+    notification?: boolean;
+    gap?: React.ComponentProps<typeof YStack>["gap"];
+    label?: React.ReactNode;
+    colorLabel?: React.ComponentProps<typeof Paragraph>["color"];
+    fontSizeLabel?: React.ComponentProps<typeof Paragraph>["fontSize"];
+    fontWeightLabel?: React.ComponentProps<typeof Paragraph>["fontWeight"];
+    style?: React.ComponentProps<typeof YStack>["style"];
+    ariaLabel?: string;
+};
+
 export default function TamaguiIconButton({
     icon,
     onClick,
@@ -15,8 +32,8 @@ export default function TamaguiIconButton({
     fontSizeLabel,
     fontWeightLabel,
     style,
-    ariaLabel
-}) {
+    ariaLabel,
+}: TamaguiIconButtonProps) {
     return (
         <YStack
             display="flex"

@@ -1,0 +1,43 @@
+# Incremental TypeScript migration — batch 1
+
+## Scope and delivery
+
+Eight JavaScript modules will be replaced, not wrapped or duplicated, across six
+stacked PRs: `develop ← ts/01-base ← ts/02-utilidades ← ts/03-cotizaciones ←
+ts/04-numpad ← ts/05-user-agent ← ts/06-componentes`.
+
+No runtime, UI, HTTP, calculation, or dependency changes are intended. API client,
+user/balance context, authentication, and transactional screens are out of scope.
+Global `allowJs` and existing strictness stay unchanged. From PR2, a separate
+strict project explicitly includes migrated modules and type contract tests.
+
+## Progress
+
+| Step | Branch | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | `ts/01-base` | Validated | Global types: zero errors; focused 36/36, coverage 289/289, staging PWA build passed. |
+| 2 | `ts/02-utilidades` | Pending | fonts, validations, transactionSign |
+| 3 | `ts/03-cotizaciones` | Pending | exchangeCalculator and shared quote contracts |
+| 4 | `ts/04-numpad` | Pending | useAmountNumpad |
+| 5 | `ts/05-user-agent` | Pending | useUserAgent |
+| 6 | `ts/06-componentes` | Pending | NewTabLink, BuyBitcoinCard |
+
+## Verification protocol
+
+For each branch: global typecheck (and strict migration typecheck from PR2),
+focused tests, complete coverage suite, staging build with PWA enabled, then
+format/diff/deleted-extension checks. Restore the previous environment after
+every staging build. Publish each Spanish PR ready for review against its parent;
+never merge, deploy, or force-push automatically.
+
+These are type-only migrations with unchanged markup/styles: no modified visual
+screens or states requiring screenshots. Existing render/navigation tests remain
+the behavior gate. No test services have been started.
+
+## Execution notes
+
+- Local full-suite validation uses `--maxWorkers=1`: the initial default-worker
+  attempt timed out under resource contention. Serialized tests passed without
+  changing assertions or timeouts. Subsequent checks run sequentially.
+- Work proceeds in the existing clean checkout on the requested feature branches;
+  no additional worktree or test service is created.
