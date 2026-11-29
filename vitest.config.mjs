@@ -29,7 +29,7 @@ export default defineConfig({
                 "components/BuyBitcoinCard/BuyBitcoinCard.jsx",
                 "hooks/useAmountNumpad.jsx",
                 "utils/auth.jsx",
-                "utils/exchangeCalculator.js",
+                "utils/exchangeCalculator.ts",
                 "utils/transactionSign.ts",
                 "utils/fonts.ts",
                 "utils/validations.ts",

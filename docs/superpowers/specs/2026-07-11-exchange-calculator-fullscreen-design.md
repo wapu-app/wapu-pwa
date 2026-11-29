@@ -77,7 +77,7 @@ Fields are linked by the pure rate relationship (funding ↔ fiat), fee/total de
 
 | File | Change |
 |------|--------|
-| `utils/exchangeCalculator.js` | Rewrite: USDT-denominated model, `calculateEstimate` returns `{ funding_usdt, fee_usdt, total_usdt, funding_sat?, total_sat? }`; add inverse helper `fiatFromFunding`; keep pure/guarded (null on missing rate/fee/amount). Update `CRYPTO_TO_FIATS` (BTC→[ARS]). |
+| `utils/exchangeCalculator.ts` | Rewrite: USDT-denominated model, `calculateEstimate` returns `{ funding_usdt, fee_usdt, total_usdt, funding_sat?, total_sat? }`; add inverse helper `fiatFromFunding`; keep pure/guarded (null on missing rate/fee/amount). Update `CRYPTO_TO_FIATS` (BTC→[ARS]). |
 | `components/ExchangeRateCalculatorModal/index.jsx` | Fullscreen layout; controlled bidirectional inputs (track which field is "driving"); BTC sats display; "≈ estimado" marker. |
 
 No changes to `home/index.jsx` (already passes `isOpen`/`onClose`) or `userContext.jsx` (already provides `rates` + fee fractions).

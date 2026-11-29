@@ -4,6 +4,8 @@ import {
     maxFiatFromBalance,
 } from "../../../utils/exchangeCalculator";
 
+import type { FiatCurrency } from "../../../utils/exchangeCalculator.types";
+
 const rates = [
     { pair: "USDT/ARS", buy: 1_556.3, sell: 1_626.26 },
     { pair: "USDT/BRL", buy: 5.12, sell: 5.23 },
@@ -85,7 +87,7 @@ describe("maxFiatFromBalance", () => {
         );
     });
 
-    it.each([
+    it.each<[number, number, number, FiatCurrency]>([
         [0.01, 0, 1_000, "ARS"],
         [0.009, 0, 1_000, "ARS"],
         [1, 0.04, 1_000, "ARS"],

@@ -1,3 +1,18 @@
+import type {
+    AmountUnit,
+    ConvertedAmount,
+    CryptoCurrency,
+    DepositQuoteInput,
+    ExchangeRate,
+    FiatCurrency,
+    FiatQuoteInput,
+    MaxFiatInput,
+    NumericInput,
+    Quote,
+    QuoteInput,
+    Rates,
+} from "./exchangeCalculator.types";
+
 // Pure client-side helpers mirroring the backend quote in
 // app_backend/.../direct_fiat_payment_service.py::calculate_quote (everything
 // denominated through USDT; BTC/Lightning total converts to sats via ceil).
@@ -9,13 +24,13 @@
 // <=0.01 USDT — acceptable for an estimate; the tentative created at
 // transaction time is authoritative.
 
-const FIAT_TO_PAIR = {
+const FIAT_TO_PAIR: Record<FiatCurrency, string> = {
     ARS: "USDT/ARS",
     BRL: "USDT/BRL",
 };
 
 // Which fiat currencies each funding crypto can settle against.
-const CRYPTO_TO_FIATS = {
+const CRYPTO_TO_FIATS: Partial<Record<string, FiatCurrency[]>> = {
     USDT: ["ARS", "BRL"],
     BTC: ["ARS"],
 };
@@ -23,32 +38,45 @@ const CRYPTO_TO_FIATS = {
 const BTC_USD_PAIR = "BTC/USD";
 const SATS_PER_BTC = 100_000_000;
 
-const round2 = (n) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 // Finds a rate object ({ pair, buy, sell }) by pair. `rates` may be undefined
 // while getUser() is still resolving, hence the array guard — returns null so
 // callers render an empty state instead of crashing.
-export const findRate = (rates, pair) => {
+export const findRate = (rates: Rates, pair: string): ExchangeRate | null => {
     if (!Array.isArray(rates)) {
         return null;
     }
     return rates.find((rate) => rate.pair === pair) || null;
 };
 
-export const getFiatOptionsForCrypto = (cryptoCurrency) => {
+export const getFiatOptionsForCrypto = (
+    cryptoCurrency: string
+): FiatCurrency[] => {
     return CRYPTO_TO_FIATS[cryptoCurrency] || [];
 };
 
 // Resolves and validates every rate/fee needed for a quote. Returns null when
 // anything required is missing or non-positive (so the UI shows "---").
-const resolveInputs = ({ rates, cryptoCurrency, fiatCurrency, feeFraction }) => {
+type ResolvedInputs = {
+    exchangeRate: number;
+    feeFraction: number;
+    btcUsdRate: number | null;
+};
+
+const resolveInputs = ({
+    rates,
+    cryptoCurrency,
+    fiatCurrency,
+    feeFraction,
+}: QuoteInput): ResolvedInputs | null => {
     const pairRate = findRate(rates, FIAT_TO_PAIR[fiatCurrency]);
     const exchangeRate =
         pairRate && typeof pairRate.buy === "number" ? pairRate.buy : null;
     const validFee =
         typeof feeFraction === "number" && Number.isFinite(feeFraction);
 
-    let btcUsdRate = null;
+    let btcUsdRate: number | null = null;
     if (cryptoCurrency === "BTC") {
         const btc = findRate(rates, BTC_USD_PAIR);
         btcUsdRate =
@@ -58,7 +86,7 @@ const resolveInputs = ({ rates, cryptoCurrency, fiatCurrency, feeFraction }) => 
         }
     }
 
-    if (!(exchangeRate > 0) || !validFee) {
+    if (!(exchangeRate !== null && exchangeRate > 0) || !validFee) {
         return null;
     }
     return { exchangeRate, feeFraction, btcUsdRate };
@@ -72,7 +100,10 @@ const buildQuote = ({
     feeFraction,
     cryptoCurrency,
     btcUsdRate,
-}) => {
+}: ResolvedInputs & {
+    fundingUsdt: number;
+    cryptoCurrency: CryptoCurrency;
+}): Quote => {
     const feeUsdt = round2(fundingUsdt * feeFraction);
     const totalUsdt = round2(fundingUsdt + feeUsdt);
     const fiatAmount = round2(fundingUsdt * exchangeRate);
@@ -87,14 +118,18 @@ const buildQuote = ({
     };
 
     if (cryptoCurrency === "BTC") {
-        quote.btcUsdRate = btcUsdRate;
-        // Deposit is shown pre-fee (funding); Total required uses the total.
-        quote.fundingSat = Math.ceil((fundingUsdt / btcUsdRate) * SATS_PER_BTC);
-        // totalSat matches the backend's funding_amount_sat (derived from total).
-        quote.totalSat = Math.ceil((totalUsdt / btcUsdRate) * SATS_PER_BTC);
+        return {
+            ...quote,
+            cryptoCurrency,
+            btcUsdRate: btcUsdRate!,
+            // Deposit is shown pre-fee (funding); Total required uses the total.
+            fundingSat: Math.ceil((fundingUsdt / btcUsdRate!) * SATS_PER_BTC),
+            // totalSat matches the backend's funding_amount_sat (derived from total).
+            totalSat: Math.ceil((totalUsdt / btcUsdRate!) * SATS_PER_BTC),
+        };
     }
 
-    return quote;
+    return { ...quote, cryptoCurrency };
 };
 
 // Forward: the user typed the fiat amount to cover.
@@ -105,14 +140,14 @@ export const estimateFromFiat = ({
     cryptoCurrency,
     fiatCurrency,
     feeFraction,
-}) => {
+}: FiatQuoteInput): Quote | null => {
     const inputs = resolveInputs({
         rates,
         cryptoCurrency,
         fiatCurrency,
         feeFraction,
     });
-    const amount = parseFloat(fiatAmount);
+    const amount = parseFloat(String(fiatAmount));
     if (!inputs || !(Number.isFinite(amount) && amount > 0)) {
         return null;
     }
@@ -133,21 +168,21 @@ export const estimateFromDeposit = ({
     cryptoCurrency,
     fiatCurrency,
     feeFraction,
-}) => {
+}: DepositQuoteInput): Quote | null => {
     const inputs = resolveInputs({
         rates,
         cryptoCurrency,
         fiatCurrency,
         feeFraction,
     });
-    const amount = parseFloat(depositAmount);
+    const amount = parseFloat(String(depositAmount));
     if (!inputs || !(Number.isFinite(amount) && amount > 0)) {
         return null;
     }
 
     const fundingUsdt =
         cryptoCurrency === "BTC"
-            ? round2((amount / SATS_PER_BTC) * inputs.btcUsdRate)
+            ? round2((amount / SATS_PER_BTC) * inputs.btcUsdRate!)
             : round2(amount);
     if (!(fundingUsdt > 0)) {
         return null;
@@ -163,14 +198,14 @@ export const maxFiatFromBalance = ({
     rates,
     fiatCurrency,
     feeFraction,
-}) => {
+}: MaxFiatInput): number | null => {
     const inputs = resolveInputs({
         rates,
         cryptoCurrency: "USDT",
         fiatCurrency,
         feeFraction,
     });
-    const balance = parseFloat(balanceUsdt);
+    const balance = parseFloat(String(balanceUsdt));
     if (!inputs || !(Number.isFinite(balance) && balance > 0)) {
         return null;
     }
@@ -191,7 +226,7 @@ export const maxFiatFromBalance = ({
 
     let low = 1;
     let high = upperBound;
-    let maximum = null;
+    let maximum: number | null = null;
     while (low <= high) {
         const fiatAmount = low + Math.floor((high - low) / 2);
         const quote = estimateFromFiat({
@@ -218,11 +253,14 @@ export const maxFiatFromBalance = ({
 // Fee-free USDT -> sats. Mirrors buildQuote's sat leg exactly (round2 on the
 // USDT side, ceil on the sat side) so a USD-denominated amount lands on the
 // same integer the BTC quote would produce.
-export const usdtToSats = (usdtAmount, rates) => {
+export const usdtToSats = (
+    usdtAmount: NumericInput,
+    rates: Rates
+): number | null => {
     const btc = findRate(rates, BTC_USD_PAIR);
     const btcUsdRate =
         btc && typeof btc.buy === "number" && btc.buy > 0 ? btc.buy : null;
-    const amount = parseFloat(usdtAmount);
+    const amount = parseFloat(String(usdtAmount));
     if (btcUsdRate === null || !(Number.isFinite(amount) && amount > 0)) {
         return null;
     }
@@ -230,7 +268,7 @@ export const usdtToSats = (usdtAmount, rates) => {
 };
 
 // The units an amount field can be denominated in.
-export const AMOUNT_UNITS = ["ARS", "USD", "SAT"];
+export const AMOUNT_UNITS: AmountUnit[] = ["ARS", "USD", "SAT"];
 
 // Converts one typed amount, in whichever unit the user picked, into all three
 // figures at once. Fee-free: feeFraction 0 collapses feeUsdt to 0 and leaves
@@ -239,8 +277,12 @@ export const AMOUNT_UNITS = ["ARS", "USD", "SAT"];
 // positive quote, so callers render an empty state instead of NaN.
 //
 // "USD" is the USDT leg — there is no ARS/USD pair, everything pivots on USDT.
-export const convertAmount = (value, unit, rates) => {
-    const base = { rates, fiatCurrency: "ARS", feeFraction: 0 };
+export const convertAmount = (
+    value: NumericInput,
+    unit: AmountUnit,
+    rates: Rates
+): ConvertedAmount | null => {
+    const base = { rates, fiatCurrency: "ARS" as const, feeFraction: 0 };
 
     if (unit === "SAT") {
         const quote = estimateFromDeposit({
@@ -251,7 +293,7 @@ export const convertAmount = (value, unit, rates) => {
         // sat is what the user typed, not a round-trip of it.
         return quote
             ? {
-                  sat: Math.round(parseFloat(value)),
+                  sat: Math.round(parseFloat(String(value))),
                   usdt: quote.fundingUsdt,
                   ars: quote.fiatAmount,
               }
@@ -264,7 +306,7 @@ export const convertAmount = (value, unit, rates) => {
             cryptoCurrency: "BTC",
             ...base,
         });
-        return quote
+        return quote?.cryptoCurrency === "BTC"
             ? {
                   sat: quote.fundingSat,
                   usdt: quote.fundingUsdt,
@@ -284,18 +326,22 @@ export const convertAmount = (value, unit, rates) => {
         : null;
 };
 
+const isFiniteNumber = (value: NumericInput): value is number =>
+    Number.isFinite(value);
+
 // Trims trailing zeros for display inside an editable field: 16.68, 25000, 27433.
-export const formatAmount = (n) => {
-    if (!Number.isFinite(n)) {
+export const formatAmount = (n: NumericInput) => {
+    if (!isFiniteNumber(n)) {
         return "";
     }
     return String(parseFloat(n.toFixed(2)));
 };
 
-export const formatUsdt = (n) => (Number.isFinite(n) ? n.toFixed(2) : "");
+export const formatUsdt = (n: NumericInput) =>
+    isFiniteNumber(n) ? n.toFixed(2) : "";
 
-export const formatSats = (n) =>
-    Number.isFinite(n) ? Math.round(n).toLocaleString("en-US") : "";
+export const formatSats = (n: NumericInput) =>
+    isFiniteNumber(n) ? Math.round(n).toLocaleString("en-US") : "";
 
-export const satsToBtc = (sats) =>
-    Number.isFinite(sats) ? (sats / SATS_PER_BTC).toFixed(8) : "";
+export const satsToBtc = (sats: NumericInput) =>
+    isFiniteNumber(sats) ? (sats / SATS_PER_BTC).toFixed(8) : "";
