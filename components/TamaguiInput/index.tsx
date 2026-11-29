@@ -6,7 +6,7 @@ type TamaguiInputProps = Omit<
     React.ComponentProps<typeof Input>,
     "onChange"
 > & {
-    onChange: (value: string) => void;
+    onChange?: (value: string) => void;
     label?: React.ReactNode;
     icon?: React.ComponentProps<typeof Image>["src"];
     iconSlot?: React.ReactNode;
@@ -50,7 +50,7 @@ export default function TamaguiInput({
     };
 
     const handleOnChange = (e) => {
-        onChange(e.target.value);
+        onChange?.(e.target.value);
     };
 
     return (

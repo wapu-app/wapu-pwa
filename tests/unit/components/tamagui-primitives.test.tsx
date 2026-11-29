@@ -12,6 +12,19 @@ import TamaguiLink from "../../../components/TamaguiLink";
 import { renderWithTamagui } from "../../test-utils";
 
 describe("Tamagui primitives", () => {
+    it("renders a display-only input without an onChange handler", () => {
+        // Mirrors components/Referral/referral.jsx, which renders a read-only
+        // link field and never passes onChange.
+        renderWithTamagui(
+            <TamaguiInput value="https://wapu.app/r/demo" editable={false} />
+        );
+        const input = screen.getByDisplayValue("https://wapu.app/r/demo");
+        expect(input).toHaveValue("https://wapu.app/r/demo");
+
+        // A stray change event must not crash a handler-less display input.
+        fireEvent.change(input, { target: { value: "other" } });
+    });
+
     it("prevents a second async submit while the first press is pending", async () => {
         // Given
         let resolveSubmit: () => void = () => undefined;
@@ -19,7 +32,7 @@ describe("Tamagui primitives", () => {
             () =>
                 new Promise<void>((resolve) => {
                     resolveSubmit = resolve;
-                }),
+                })
         );
         renderWithTamagui(
             <TamaguiButton
@@ -32,7 +45,7 @@ describe("Tamagui primitives", () => {
                 target={undefined}
                 middle={false}
                 isLoading={false}
-            />,
+            />
         );
         const button = screen.getByRole("button", { name: "Submit" });
 
@@ -72,7 +85,7 @@ describe("Tamagui primitives", () => {
                     middle={false}
                     isLoading
                 />
-            </>,
+            </>
         );
 
         // Then
@@ -93,7 +106,7 @@ describe("Tamagui primitives", () => {
                 target="_blank"
                 middle={false}
                 isLoading={false}
-            />,
+            />
         );
 
         // Then
@@ -113,7 +126,7 @@ describe("Tamagui primitives", () => {
                 onClick={onClick}
                 size={undefined}
                 label="Accept terms"
-            />,
+            />
         );
         fireEvent.click(screen.getByRole("checkbox"));
         rerender(
@@ -122,7 +135,7 @@ describe("Tamagui primitives", () => {
                 onClick={onClick}
                 size={undefined}
                 label="Accept terms"
-            />,
+            />
         );
 
         // Then
@@ -132,7 +145,13 @@ describe("Tamagui primitives", () => {
 
     it("renders guide text and icon", () => {
         // Given / When
-        renderWithTamagui(<TamaguiGuide text="Network failed" icon="/error.svg" type="error" />);
+        renderWithTamagui(
+            <TamaguiGuide
+                text="Network failed"
+                icon="/error.svg"
+                type="error"
+            />
+        );
 
         // Then
         expect(screen.getByText("Network failed")).toBeInTheDocument();
@@ -143,8 +162,12 @@ describe("Tamagui primitives", () => {
         renderWithTamagui(
             <>
                 <TamaguiGuide text="Information" icon="/info.svg" type="info" />
-                <TamaguiGuide text="Success" icon="/success.svg" type="success" />
-            </>,
+                <TamaguiGuide
+                    text="Success"
+                    icon="/success.svg"
+                    type="success"
+                />
+            </>
         );
 
         expect(screen.getByText("Information")).toBeInTheDocument();
@@ -178,12 +201,14 @@ describe("Tamagui primitives", () => {
                     onClick={onLinkClick}
                     style={undefined}
                 />
-            </>,
+            </>
         );
 
         // When
         await user.click(screen.getByRole("button", { name: "icon" }));
-        await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+        await user.click(
+            screen.getByRole("button", { name: "Forgot password?" })
+        );
 
         // Then
         expect(onIconClick).toHaveBeenCalledTimes(1);
@@ -207,7 +232,7 @@ describe("Tamagui primitives", () => {
                 fontSizeLabel={undefined}
                 fontWeightLabel={undefined}
                 style={undefined}
-            />,
+            />
         );
 
         const button = screen.getByRole("button", { name: "icon" });
@@ -232,16 +257,18 @@ describe("Tamagui primitives", () => {
                 onFocusChange={undefined}
                 error={false}
                 onPressIcon={onPressIcon}
-            />,
+            />
         );
 
         // When
-        await user.type(screen.getByPlaceholderText("Enter your password"), "secret");
+        await user.type(
+            screen.getByPlaceholderText("Enter your password"),
+            "secret"
+        );
         await user.click(screen.getByRole("button"));
 
         // Then
         expect(onChange).toHaveBeenLastCalledWith("t");
         expect(onPressIcon).toHaveBeenCalledTimes(1);
     });
-
 });
