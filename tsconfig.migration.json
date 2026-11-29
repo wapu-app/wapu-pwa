@@ -7,6 +7,8 @@
     },
     "include": [
         "next-env.d.ts",
+        "hooks/useAmountNumpad.ts",
+        "tests/types/hooks.contracts.ts",
         "utils/fonts.ts",
         "utils/validations.ts",
         "utils/transactionSign.ts",
