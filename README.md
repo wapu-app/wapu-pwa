@@ -6,8 +6,6 @@ First, run the development server:
 
 ```bash
 npm install
-npm i sass
-npm install web3
 npm run env:qa
 
 npm run dev

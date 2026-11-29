@@ -11,9 +11,7 @@ export const MobileTrigger = styled.span`
     }
 `;
 
-// NOTE: these exports are still consumed by components/Referral/referral.jsx
-// and components/Navbar/index.jsx (both legacy, out of scope for this
-// redesign). Keep them intact until those components are migrated.
+// Shared modal styles are still consumed by components/Referral/referral.jsx.
 
 export const WindowModal = styled(Modal)`
     height: 100%;
