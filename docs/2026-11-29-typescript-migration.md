@@ -60,3 +60,21 @@ rebases):
 -   `exchangeCalculator` now models resolved inputs as a discriminated union,
     removing every non-null assertion while keeping the runtime identical
     (19,656 differential checks against the original JavaScript still pass).
+
+## Deferred minors (next batch)
+
+Two fresh-context reviews approved the chain; these polish items remain:
+
+-   `exchangeCalculator`: key `CRYPTO_TO_FIATS` on `CryptoCurrency` instead of
+    `string`; drop the redundant `cryptoCurrency` overrides in `buildQuote`.
+-   `TamaguiInput`: when it joins the strict allow-list, type the `handleOnChange`
+    event parameter, and consider an `editable`-discriminated or `Required`-props
+    variant so a TS-only caller cannot silently omit a needed handler.
+-   `TamaguiInput` props do not type standard HTML attributes (`name`, `type`)
+    that untyped JSX callers pass via the `...props` spread.
+-   Regression tests for "must not crash" paths should assert the absence of the
+    unhandled error explicitly (spy on `console.error` or a window error
+    listener) instead of relying on Vitest's run-level error exit.
+-   Thicken `NewTabLink` component contracts (`children`, `className`); note the
+    commented-out `MediaIcons` JSX passes `target`/`rel`, which the narrowed props
+    reject if ever re-enabled.
