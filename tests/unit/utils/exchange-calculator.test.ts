@@ -101,7 +101,7 @@ describe("maxFiatFromBalance", () => {
                 rates: [{ pair: `USDT/${fiatCurrency}`, buy }],
                 fiatCurrency,
             };
-            let expected = null;
+            let expected: number | null = null;
             // Deliberately loose bound, independent of the production search.
             for (
                 let fiatAmount = 1;

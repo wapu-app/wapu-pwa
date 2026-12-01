@@ -18,6 +18,19 @@ export const COPIED_FEEDBACK_MS = 1500;
 // five buttons all called "Copy". `copiedLabel` is the confirmation, so a
 // translated page can say it in its own language. Both default to the English
 // strings every existing call site relied on.
+type CopyButtonProps = {
+    value: string;
+    onError?: (error: unknown) => void;
+    size?: React.ComponentProps<typeof Button>["width"];
+    backgroundColor?: React.ComponentProps<typeof Button>["backgroundColor"];
+    label?: React.ReactNode;
+    colorLabel?: React.ComponentProps<typeof Paragraph>["color"];
+    fontSizeLabel?: React.ComponentProps<typeof Paragraph>["fontSize"];
+    gap?: React.ComponentProps<typeof YStack>["gap"];
+    copyLabel?: string;
+    copiedLabel?: string;
+};
+
 export default function CopyButton({
     value,
     onError,
@@ -29,7 +42,7 @@ export default function CopyButton({
     gap,
     copyLabel = "Copy",
     copiedLabel = "Copied",
-}) {
+}: CopyButtonProps) {
     const [copied, setCopied] = useState(false);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -96,7 +109,9 @@ export default function CopyButton({
                 height={size ? size : "36px"}
                 padding={0}
                 backgroundColor={
-                    copied ? "$semanticGreen" : backgroundColor || "$transparent"
+                    copied
+                        ? "$semanticGreen"
+                        : backgroundColor || "$transparent"
                 }
                 borderRadius={"50%"}
                 position="relative"

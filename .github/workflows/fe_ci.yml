@@ -1,7 +1,7 @@
 name: Build React Application
 on:
   pull_request:
-    branches: [ develop, staging ]
+    branches: [ develop, staging, "ts/**" ]
 
 jobs:
   Build:
@@ -15,6 +15,9 @@ jobs:
 
       - name: Set environment
         run: npm run env:stg
+
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Unit test coverage
         run: npm run test:coverage
