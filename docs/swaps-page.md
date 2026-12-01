@@ -6,7 +6,7 @@ is the first page in the app that ships its own bilingual (ES/EN) dictionary.
 ## Route and access
 
 - Route: `pages/swaps/index.jsx` (Pages Router).
-- Public: `/swaps` is listed in `noAuthRequiredPaths` (`utils/validations.jsx`),
+- Public: `/swaps` is listed in `noAuthRequiredPaths` (`utils/validations.ts`),
   so the layout session gate does not redirect anonymous visitors.
 - Chrome-free: `/swaps` is in the `hiddenPath` array of `components/Header`, so
   the burger header does not paint over the card.

@@ -1,0 +1,23 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "strict": true,
+        "noEmit": true,
+        "incremental": false
+    },
+    "include": [
+        "next-env.d.ts",
+        "hooks/useAmountNumpad.ts",
+        "hooks/userAgent.ts",
+        "components/NewTabLink/index.tsx",
+        "components/BuyBitcoinCard/BuyBitcoinCard.tsx",
+        "tests/types/hooks.contracts.ts",
+        "utils/fonts.ts",
+        "utils/validations.ts",
+        "utils/transactionSign.ts",
+        "utils/exchangeCalculator.ts",
+        "utils/exchangeCalculator.types.ts",
+        "tests/types/quotes.contracts.ts",
+        "tests/types/migration.contracts.ts"
+    ]
+}

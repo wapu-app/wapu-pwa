@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMedia } from "tamagui";
 
+export type AmountNumpadState = {
+    numpadAvailable: boolean;
+    numpadActive: boolean;
+    toggleNumpad: () => void;
+};
+
 const STORAGE_KEY = "wapu.numpadEnabled";
 
 /**
@@ -13,7 +19,7 @@ const STORAGE_KEY = "wapu.numpadEnabled";
  * `ready` stays false during SSR and the first client render so server and
  * client markup match (no hydration mismatch, no numpad flash on desktop).
  */
-export default function useAmountNumpad() {
+export default function useAmountNumpad(): AmountNumpadState {
     const media = useMedia();
     const [enabled, setEnabled] = useState(true);
     const [ready, setReady] = useState(false);
@@ -31,7 +37,10 @@ export default function useAmountNumpad() {
         });
         // iOS keeps the keyboard hidden on an input focused with
         // inputMode="none"; blur so the next tap opens the native keyboard.
-        document.activeElement?.blur?.();
+        const activeElement = document.activeElement as
+            | (Element & { blur?: () => void })
+            | null;
+        activeElement?.blur?.();
     }, []);
 
     const numpadAvailable = ready && media.pointerCoarse;

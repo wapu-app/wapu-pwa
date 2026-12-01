@@ -215,6 +215,26 @@ describe("newSend ARS flow", () => {
         );
     });
 
+    it("keeps ARS and Max inside the amount field", async () => {
+        const user = userEvent.setup();
+
+        await chooseFastSend(user);
+        await user.type(
+            screen.getByPlaceholderText(/address or wapu id/i),
+            "ada.cvu"
+        );
+        await user.click(screen.getByRole("button", { name: /^next$/i }));
+
+        const amountField = screen
+            .getByPlaceholderText(/enter amount/i)
+            .closest("div");
+
+        expect(amountField).toContainElement(screen.getByText(/ARS \|/));
+        expect(amountField).toContainElement(
+            screen.getByRole("button", { name: /^max$/i })
+        );
+    });
+
     it("fills the amount with everything the balance can cover on Max", async () => {
         // combinedBalance mirrors what the backend reports: usdt_balance * buy.
         mockSendPage({ ...defaultFixture, combinedBalance: 100_000 });

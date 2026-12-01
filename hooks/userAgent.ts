@@ -1,21 +1,38 @@
 import { useEffect, useState } from "react";
+export type Browser =
+    | "SamsungBrowser"
+    | "Firefox"
+    | "FirefoxiOS"
+    | "ChromeiOS"
+    | "Chrome"
+    | "Safari"
+    | "unknown";
+
+export type UserAgentState = {
+    isMobile: boolean | null;
+    userAgent: Browser | null;
+    isIOS: boolean | null;
+    isStandalone: boolean | null;
+    userAgentString: string | null;
+};
+
 /* just for deploy in QA ticket 104*/
-export default function useUserAgent() {
+export default function useUserAgent(): UserAgentState {
     /**
      * we set our initial state as null because we don't know what the user agent is yet
      * that way we can check if the user agent has been set or not
      */
-    const [isMobile, setIsMobile] = useState(null);
-    const [userAgent, setUserAgent] = useState(null);
-    const [isIOS, setIsIOS] = useState(null);
-    const [isStandalone, setIsStandalone] = useState(null);
-    const [userAgentString, setUserAgentString] = useState(null);
+    const [isMobile, setIsMobile] = useState<boolean | null>(null);
+    const [userAgent, setUserAgent] = useState<Browser | null>(null);
+    const [isIOS, setIsIOS] = useState<boolean | null>(null);
+    const [isStandalone, setIsStandalone] = useState<boolean | null>(null);
+    const [userAgentString, setUserAgentString] = useState<string | null>(null);
 
     useEffect(() => {
         if (window) {
             const userAgentString = window.navigator.userAgent;
             setUserAgentString(userAgentString);
-            let userAgent;
+            let userAgent: Browser;
 
             /**
              * Parse user agent string to determine browser

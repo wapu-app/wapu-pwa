@@ -23,12 +23,14 @@ describe("useAmountNumpad", () => {
     it("renders safely before the client effect hydrates availability", async () => {
         // Given / When
         const ServerProbe = () => {
-            useAmountNumpad();
-            return null;
+            const state = useAmountNumpad();
+            return <span>{JSON.stringify(state)}</span>;
         };
 
         // Then
-        expect(() => renderToString(<ServerProbe />)).not.toThrow();
+        const html = renderToString(<ServerProbe />);
+        expect(html).toContain("&quot;numpadAvailable&quot;:false");
+        expect(html).toContain("&quot;numpadActive&quot;:false");
         const { result } = renderHook(() => useAmountNumpad());
         await waitFor(() => expect(result.current.numpadAvailable).toBe(true));
         expect(result.current.numpadActive).toBe(true);
@@ -74,5 +76,24 @@ describe("useAmountNumpad", () => {
         expect(window.localStorage.getItem("wapu.numpadEnabled")).toBe("false");
         expect(result.current.numpadActive).toBe(false);
         expect(blurSpy).toHaveBeenCalled();
+
+        act(() => result.current.toggleNumpad());
+        expect(window.localStorage.getItem("wapu.numpadEnabled")).toBe("true");
+        expect(result.current.numpadActive).toBe(true);
     });
+
+    it.each(["true", "0", ""])(
+        "keeps the stored preference %j enabled",
+        (stored) => {
+            window.localStorage.setItem("wapu.numpadEnabled", stored);
+            const observed: boolean[] = [];
+            const { result } = renderHook(() => {
+                const state = useAmountNumpad();
+                observed.push(state.numpadAvailable);
+                return state;
+            });
+            expect(observed[0]).toBe(false);
+            expect(result.current.numpadActive).toBe(true);
+        }
+    );
 });

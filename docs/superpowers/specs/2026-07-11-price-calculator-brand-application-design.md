@@ -67,7 +67,7 @@ Ink/Surface/Off-White neutrals and the Volt/Mint/Deep-Purple accents were **adde
 | `components/CalcSelect/index.jsx` | **New** compact select: `{ value, onChange, options:[{value,label}], label, minWidth }`; auto-width trigger, `zIndex` popover, mono values |
 | `components/ExchangeRateCalculatorModal/index.jsx` | Rewritten presentation (Ink/glow/Geist/overlines/CalcSelect). **State + calculation calls unchanged.** |
 
-**Not touched:** `utils/exchangeCalculator.js` (money math, 31/31 tests, accepted rounding
+**Not touched:** `utils/exchangeCalculator.ts` (money math, 31/31 tests, accepted rounding
 divergence) and `pages/home/index.jsx`.
 
 ## Verification

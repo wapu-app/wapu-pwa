@@ -27,7 +27,11 @@ export default function BuyBitcoinCard() {
             backgroundColor={"$neutral3"}
         >
             <YStack display="flex" gap="$2">
-                <Paragraph color={"$neutral12"} fontSize={"$4"} fontWeight={"$2"}>
+                <Paragraph
+                    color={"$neutral12"}
+                    fontSize={"$4"}
+                    fontWeight={"$2"}
+                >
                     Buy Bitcoin without KYC
                 </Paragraph>
                 <XStack display="flex" alignItems="center" gap="$2">

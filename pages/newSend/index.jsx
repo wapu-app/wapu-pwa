@@ -405,37 +405,35 @@ export default function index() {
                             How much do you want to send?
                         </Text>
                         <YStack width="100%" gap="$6">
-                            <XStack
-                                position="relative"
-                                width="100%"
-                                alignItems="center"
-                            >
-                                <TamaguiInput
-                                    value={amount}
-                                    onChange={handleAmountChange}
-                                    label={"Amount"}
-                                    placeholder="Enter Amount"
-                                    error={!!errorMessage}
-                                    keyboardType="decimal-pad"
-                                    inputMode={
-                                        numpadActive ? "none" : undefined
-                                    }
-                                />
-                                <Text
-                                    position="absolute"
-                                    right="$2.5"
-                                    bottom="$2.5"
-                                    color="$neutral11"
-                                >
-                                    ARS |{" "}
-                                    <button
-                                        onClick={maxAmount}
-                                        style={buttonProps}
+                            <TamaguiInput
+                                value={amount}
+                                onChange={handleAmountChange}
+                                label={"Amount"}
+                                placeholder="Enter Amount"
+                                error={!!errorMessage}
+                                keyboardType="decimal-pad"
+                                inputMode={numpadActive ? "none" : undefined}
+                                iconSlot={
+                                    <XStack
+                                        alignItems="center"
+                                        gap="$2"
+                                        flexShrink={0}
                                     >
-                                        Max
-                                    </button>
-                                </Text>
-                            </XStack>
+                                        <Text
+                                            color="$neutral11"
+                                            whiteSpace="nowrap"
+                                        >
+                                            ARS |
+                                        </Text>
+                                        <button
+                                            onClick={maxAmount}
+                                            style={buttonProps}
+                                        >
+                                            Max
+                                        </button>
+                                    </XStack>
+                                }
+                            />
                             {numpadAvailable && (
                                 <TamaguiNumpad
                                     value={amount}
