@@ -21,6 +21,8 @@ vi.mock("../../../components/CurrencySelect", () => ({
 
 const setHidden = (hidden) =>
     Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+const setOnline = (online) =>
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: online });
 
 describe("NewInfoCard — home auto refresh", () => {
     beforeEach(() => {
@@ -31,9 +33,10 @@ describe("NewInfoCard — home auto refresh", () => {
     afterEach(() => {
         vi.useRealTimers();
         setHidden(false);
+        setOnline(true);
     });
 
-    it("refreshes every minute only while visible, and stops on unmount", () => {
+    it("refreshes every minute only while visible and online, and stops on unmount", () => {
         vi.useFakeTimers();
         const { unmount } = renderWithTamagui(<NewInfoCard />);
         expect(mocks.getUser).toHaveBeenCalledTimes(1);
@@ -48,6 +51,11 @@ describe("NewInfoCard — home auto refresh", () => {
         expect(mocks.getUser).toHaveBeenCalledTimes(2);
 
         setHidden(false);
+        setOnline(false);
+        act(() => vi.advanceTimersByTime(60_000));
+        expect(mocks.getUser).toHaveBeenCalledTimes(2);
+
+        setOnline(true);
         unmount();
         act(() => vi.advanceTimersByTime(60_000));
         expect(mocks.getUser).toHaveBeenCalledTimes(2);

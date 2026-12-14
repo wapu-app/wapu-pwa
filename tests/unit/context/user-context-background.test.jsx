@@ -1,7 +1,9 @@
-import { act, render } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import NewInfoCard from "../../../components/NewInfoCard/NewInfoCard";
 import { UserContextProvider, useUserContext } from "../../../context/userContext";
+import { renderWithTamagui } from "../../test-utils";
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), fetchUserData: vi.fn() }));
 
@@ -11,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../../../utils/validations", () => ({ isAnAuthablePage: () => true }));
 vi.mock("../../../api/api", () => ({ fetchUserData: mocks.fetchUserData }));
+vi.mock("../../../components/Burger/index", () => ({ default: () => null }));
 
 const home = (usdtBalance) => ({ status: 200, data: { username: "ana", usdt_balance: usdtBalance } });
 
@@ -68,5 +71,32 @@ describe("getUser({ background: true })", () => {
         mocks.fetchUserData.mockRejectedValueOnce(new Error("Failed to fetch"));
         await act(() => ctx.getUser());
         expect(mocks.push).toHaveBeenCalledWith("/newSignUp");
+    });
+});
+
+describe("home balance card with the real context", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("shows each minute's refreshed balance", async () => {
+        vi.useFakeTimers();
+        mocks.fetchUserData
+            .mockResolvedValueOnce(home(10))
+            .mockResolvedValueOnce(home(20))
+            .mockResolvedValueOnce(home(30));
+        await act(async () =>
+            renderWithTamagui(
+                <UserContextProvider>
+                    <NewInfoCard />
+                </UserContextProvider>
+            )
+        );
+        expect(screen.getByText("$10.00")).toBeInTheDocument();
+
+        await act(() => vi.advanceTimersByTimeAsync(60_000));
+        expect(screen.getByText("$20.00")).toBeInTheDocument();
+
+        await act(() => vi.advanceTimersByTimeAsync(60_000));
+        expect(screen.getByText("$30.00")).toBeInTheDocument();
+        expect(mocks.fetchUserData).toHaveBeenCalledTimes(3);
     });
 });
