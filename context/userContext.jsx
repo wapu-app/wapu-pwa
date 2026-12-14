@@ -25,7 +25,11 @@ export const UserContextProvider = ({ children }) => {
     };
     const userFetchPromise = useRef(null);
 
-    const getUser = () => {
+    // `background` is for periodic refreshes (the home polls every minute): any
+    // failure other than an expired session keeps the last good values, so a
+    // flaky network or a backend blip neither blanks the balance nor sends the
+    // user to signup.
+    const getUser = ({ background = false } = {}) => {
         if (!isAnAuthablePage(pathname)) {
             return Promise.resolve();
         }
@@ -39,6 +43,9 @@ export const UserContextProvider = ({ children }) => {
                 const userData = await fetchUserData();
                 if (userData.status === 401 || userData.status === 422) {
                     await redirectToSignup();
+                    return;
+                }
+                if (background && userData.status !== 200) {
                     return;
                 }
 
@@ -136,7 +143,9 @@ export const UserContextProvider = ({ children }) => {
                 });
             } catch (error) {
                 console.error("Failed to fetch user data:", error);
-                await redirectToSignup();
+                if (!background) {
+                    await redirectToSignup();
+                }
             } finally {
                 userFetchPromise.current = null;
             }

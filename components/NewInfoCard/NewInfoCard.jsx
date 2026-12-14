@@ -11,6 +11,9 @@ import { CurrencySelect } from "../CurrencySelect";
 import styles from "./NewInfoCard.module.css";
 import { useUserContext } from "../../context/userContext";
 import Burger from "../Burger/index";
+
+const HOME_REFRESH_INTERVAL_MS = 60_000;
+
 export default function NewInfoCard() {
     const { user, getUser } = useUserContext();
     const items = [
@@ -20,7 +23,6 @@ export default function NewInfoCard() {
     ];
     const [balanceHidden, setBalanceHidden] = useState(false);
     const [currency, setCurrency] = useState("USD");
-    const [currencyAmount, setCurrencyAmount] = useState();
     const [hamburguerMenuOpen, setHamburguerMenuOpen] = useState(false);
 
     const media = useMedia();
@@ -37,23 +39,26 @@ export default function NewInfoCard() {
         setBalanceHidden((prevState) => !prevState);
     };
     const handleCurrencyChange = (index) => {
-        const selectedCurrency = items[index].name;
-        setCurrency(selectedCurrency);
-        whichBalance(selectedCurrency);
+        setCurrency(items[index].name);
     };
-    const BalanceBRL = user.usdtBalance * user.rateUsdtBrlSell;
+    // Derived on every render, so a background refresh updates the amount
+    // shown in whichever currency is selected.
+    const currencyAmount =
+        currency === "ARS"
+            ? user.combinedBalance
+            : currency === "BRL"
+            ? (user.usdtBalance * user.rateUsdtBrlSell).toFixed(2)
+            : user.usdtBalance;
 
-    const whichBalance = (selectedCurrency) => {
-        if (selectedCurrency === "ARS") {
-            setCurrencyAmount(user.combinedBalance);
-        } else if (selectedCurrency === "BRL") {
-            setCurrencyAmount(BalanceBRL.toFixed(2));
-        } else if (selectedCurrency === "USD") {
-            setCurrencyAmount(user.usdtBalance);
-        }
-    };
     useEffect(() => {
         getUser();
+        // The home refreshes balance and rates every minute while it is visible.
+        const id = setInterval(() => {
+            if (!document.hidden) {
+                getUser({ background: true });
+            }
+        }, HOME_REFRESH_INTERVAL_MS);
+        return () => clearInterval(id);
     }, []);
     return (
         <YStack
@@ -145,15 +150,10 @@ export default function NewInfoCard() {
                             whiteSpace="nowrap"
                             marginBottom={media.xs ? "$2" : 0}
                         >
-                            {currencyAmount === undefined
-                                ? new Intl.NumberFormat("en-US", {
-                                      style: "currency",
-                                      currency: "USD",
-                                  }).format(user.usdtBalance)
-                                : new Intl.NumberFormat("en-US", {
-                                      style: "currency",
-                                      currency: "USD",
-                                  }).format(currencyAmount)}
+                            {new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                            }).format(currencyAmount)}
                         </Paragraph>
                     )}
 
