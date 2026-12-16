@@ -1,6 +1,6 @@
 import CONFIG from "../config/environment/current";
 import Cookies from "js-cookie";
-import { getAccessToken } from "../utils/auth";
+import { getAccessToken, isRefreshInconclusive } from "../utils/auth";
 import { getOrFetch, invalidate } from "../utils/apiCache";
 
 const base_url = CONFIG.API.BASE_URL;
@@ -73,8 +73,13 @@ async function apiRequest({
     }
     // Refresh failed / no session: don't fire "Authorization: Bearer undefined"
     // at the network. Return a 401 in the same shape callers already handle.
+    // refreshInconclusive marks the ones the backend never confirmed.
     if (requiresAuth && !isOptionalAuth && !accessToken) {
-        return { data: { error: "Session expired" }, status: 401 };
+        return {
+            data: { error: "Session expired" },
+            status: 401,
+            refreshInconclusive: isRefreshInconclusive(),
+        };
     }
     let requestBody;
     if (body instanceof FormData) {

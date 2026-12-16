@@ -23,29 +23,36 @@ export const UserContextProvider = ({ children }) => {
     const redirectToSignup = async () => {
         router.push("/newSignUp");
     };
-    const userFetchPromise = useRef(null);
+    const userFetch = useRef(null); // in-flight { background, promise }
 
     // `background` is for periodic refreshes (the home polls every minute): any
-    // failure other than an expired session keeps the last good values, so a
-    // flaky network or a backend blip neither blanks the balance nor sends the
-    // user to signup.
+    // failure other than a session rejected by the backend keeps the last good
+    // values, so a flaky network or a backend blip neither blanks the balance
+    // nor sends the user to signup.
     const getUser = ({ background = false } = {}) => {
         if (!isAnAuthablePage(pathname)) {
             return Promise.resolve();
         }
         // Coalesce concurrent getUser() calls (multiple mount effects fire it in
         // the same render burst) into a single /users/home fetch.
-        if (userFetchPromise.current) {
-            return userFetchPromise.current;
+        if (userFetch.current) {
+            // A foreground caller joining a poll keeps its own failure handling.
+            userFetch.current.background &&= background;
+            return userFetch.current.promise;
         }
-        const promise = (async () => {
+        const request = { background };
+        userFetch.current = request;
+        request.promise = (async () => {
             try {
                 const userData = await fetchUserData();
+                if (request.background && userData.refreshInconclusive) {
+                    return;
+                }
                 if (userData.status === 401 || userData.status === 422) {
                     await redirectToSignup();
                     return;
                 }
-                if (background && userData.status !== 200) {
+                if (request.background && userData.status !== 200) {
                     return;
                 }
 
@@ -143,15 +150,14 @@ export const UserContextProvider = ({ children }) => {
                 });
             } catch (error) {
                 console.error("Failed to fetch user data:", error);
-                if (!background) {
+                if (!request.background) {
                     await redirectToSignup();
                 }
             } finally {
-                userFetchPromise.current = null;
+                userFetch.current = null;
             }
         })();
-        userFetchPromise.current = promise;
-        return promise;
+        return request.promise;
     };
     return (
         <>

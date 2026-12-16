@@ -53,8 +53,7 @@ export default function NewInfoCard() {
     useEffect(() => {
         getUser();
         // The home refreshes balance and rates every minute while it is visible.
-        // Offline ticks are skipped: with an expired access token the refresh
-        // call would fail and read as a lost session.
+        // Offline ticks are skipped: they could only fail.
         const id = setInterval(() => {
             if (!document.hidden && navigator.onLine) {
                 getUser({ background: true });

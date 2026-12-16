@@ -44,22 +44,29 @@ const authCookieOptions = () => ({
 // expired token triggers a single /users/refresh instead of one per request.
 let refreshPromise = null;
 
+// True when the last refresh ended without a verdict on the session: network
+// failure, gateway error page or backend 5xx. Callers get null either way; this
+// tells them apart from a rejected session (the backend answers 400). It is only
+// written when a refresh settles, so it can be read right after awaiting one.
+let refreshInconclusive = false;
+export const isRefreshInconclusive = () => refreshInconclusive;
+
 const requestAccessTokenRefresh = async () => {
     let response;
+    let data;
     try {
         response = await fetch(CONFIG.API.BASE_URL + "/users/refresh", {
             credentials: "include",
             method: "GET",
         });
+        data = await response.json();
     } catch {
-        // Network failure: return null so apiRequest returns 401 to callers.
+        refreshInconclusive = true;
         return null;
     }
 
-    let data;
-    try {
-        data = await response.json();
-    } catch {
+    refreshInconclusive = response.status >= 500;
+    if (refreshInconclusive) {
         return null;
     }
 
