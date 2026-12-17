@@ -221,7 +221,7 @@ unlike `requiresAuth: true` it never short-circuits with a 401, so an anonymous
 visitor can still create a swap.
 
 Error handling in the page: `400` surfaces the backend `error` string, `409` the
-no-liquidity message, `429` a translated rate-limit message, and the
+no-liquidity message (a purchase whose network fee changed asks for a new quote instead), `429` a translated rate-limit message, and the
 feature-flag-off `400` message is shown verbatim.
 
 ## i18n

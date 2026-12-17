@@ -117,6 +117,8 @@ export const TRANSLATIONS = {
             noLiquidity: "No hay liquidez para el monto solicitado.",
             purchaseNoLiquidity:
                 "No hay receptor ni liquidez disponible en este momento. Intentá de nuevo más tarde.",
+            purchaseNetworkFeeChanged:
+                "La comisión de red cambió. Solicitá una nueva cotización e intentá de nuevo.",
             purchasesDisabled:
                 "Las compras de cripto no están disponibles para esta cuenta en este momento.",
             notFound: "No encontramos ese swap.",
@@ -337,6 +339,8 @@ export const TRANSLATIONS = {
             rateLimited: "Too many attempts. Wait a moment and try again.",
             noLiquidity: "No liquidity for the requested amount.",
             purchaseNoLiquidity: "No receiver or liquidity is available right now. Try again later.",
+            purchaseNetworkFeeChanged:
+                "The network fee changed. Request a new quote and try again.",
             purchasesDisabled: "Crypto purchases are not available for this account right now.",
             notFound: "We could not find that swap.",
             authRequired: "Log in to trade with pesos.",

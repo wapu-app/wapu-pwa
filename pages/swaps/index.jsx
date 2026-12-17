@@ -87,6 +87,9 @@ function errorOf(status, data, fallbackKey, purchase = false) {
     if (status === 429) {
         return { key: "rateLimited" };
     }
+    if (purchase && data?.error === "network fee changed, request a new quote") {
+        return { key: "purchaseNetworkFeeChanged" };
+    }
     if (purchase && PURCHASE_ERROR_KEYS[status]) {
         return { key: PURCHASE_ERROR_KEYS[status] };
     }
