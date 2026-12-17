@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { XStack, YStack, Paragraph } from "tamagui";
+import { XStack, YStack, Paragraph, Button } from "tamagui";
 import { useUserContext } from "../../context/userContext";
 import argentinaFlag from "../../public/icons/argentinaFlag.svg";
 import usdtIcon from "../../public/icons/USDT.svg";
@@ -72,6 +72,19 @@ export default function ExchangeRateCard({ onPress }) {
                         ${user.rateUsdtArsBuy || "---"}
                     </Paragraph>
                 </XStack>
+                <Button
+                    onPress={onPress}
+                    backgroundColor={"$pink500"}
+                    color={"$neutral12"}
+                    borderRadius={"$3.5"}
+                    height={32}
+                    paddingHorizontal={"$4"}
+                    fontWeight={"$3"}
+                    pressStyle={{ opacity: 0.85, backgroundColor: "$pink500" }}
+                    hoverStyle={{ backgroundColor: "$pink500" }}
+                >
+                    Rates
+                </Button>
             </YStack>
         </XStack>
     );
