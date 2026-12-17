@@ -772,6 +772,7 @@ describe("SwapsPage — ARS legs", () => {
         [401, { error: "Unauthorized" }, TRANSLATIONS.es.errors.authRequired],
         [403, { error: "Account is not active" }, TRANSLATIONS.es.errors.purchasesDisabled],
         [409, { error: "No receiver available" }, TRANSLATIONS.es.errors.purchaseNoLiquidity],
+        [409, { error: "network fee changed, request a new quote" }, TRANSLATIONS.es.errors.purchaseNetworkFeeChanged],
         [409, {}, TRANSLATIONS.es.errors.purchaseNoLiquidity],
         [422, { error: "Monthly ARS purchase limit exceeded" }, "Monthly ARS purchase limit exceeded"],
         [429, { error: "Too many requests" }, TRANSLATIONS.es.errors.rateLimited],
